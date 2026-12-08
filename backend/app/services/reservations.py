@@ -2,6 +2,21 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Dict, Any, List
 
+async def property_exists(property_id: str, tenant_id: str) -> bool:
+    """
+    True when the property belongs to this tenant.
+    """
+    from sqlalchemy import text
+    from app.core.database_pool import db_pool
+
+    await db_pool.initialize()
+    async with db_pool.get_session() as session:
+        result = await session.execute(
+            text("SELECT 1 FROM properties WHERE id = :property_id AND tenant_id = :tenant_id"),
+            {"property_id": property_id, "tenant_id": tenant_id}
+        )
+        return result.fetchone() is not None
+
 async def calculate_monthly_revenue(property_id: str, tenant_id: str, month: int, year: int) -> Dict[str, Any]:
     """
     Calculates revenue for a specific month.

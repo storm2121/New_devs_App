@@ -22,6 +22,8 @@ async def get_dashboard_summary(
         raise HTTPException(status_code=422, detail="month and year must be given together")
 
     revenue_data = await get_revenue_summary(property_id, tenant_id, month, year)
+    if revenue_data is None:
+        raise HTTPException(status_code=404, detail="Property not found")
     
     # Money stays a Decimal and is rounded to cents once, half-up; never a float
     total_revenue = Decimal(revenue_data['total']).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
